@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+
+<title>R and MS SQl server: Use rslqserver for  Performance ,Scalability</title>
+
+<style type="text/css">
+body, td {
+   font-family: sans-serif;
+   background-color: white;
+   font-size: 12px;
+   margin: 8px;
+}
+
+tt, code, pre {
+   font-family: 'DejaVu Sans Mono', 'Droid Sans Mono', 'Lucida Console', Consolas, Monaco, monospace;
+}
+
+h1 { 
+   font-size:2.2em; 
+}
+
+h2 { 
+   font-size:1.8em; 
+}
+
+h3 { 
+   font-size:1.4em; 
+}
+
+h4 { 
+   font-size:1.0em; 
+}
+
+h5 { 
+   font-size:0.9em; 
+}
+
+h6 { 
+   font-size:0.8em; 
+}
+
+a:visited {
+   color: rgb(50%, 0%, 50%);
+}
+
+pre {	
+   margin-top: 0;
+   max-width: 95%;
+   border: 1px solid #ccc;
+   white-space: pre-wrap;
+}
+
+pre code {
+   display: block; padding: 0.5em;
+}
+
+code.r, code.cpp {
+   background-color: #F8F8F8;
+}
+
+table, td, th {
+  border: none;
+}
+
+blockquote {
+   color:#666666;
+   margin:0;
+   padding-left: 1em;
+   border-left: 0.5em #EEE solid;
+}
+
+hr {
+   height: 0px;
+   border-bottom: none;
+   border-top-width: thin;
+   border-top-style: dotted;
+   border-top-color: #999999;
+}
+
+@media print {
+   * { 
+      background: transparent !important; 
+      color: black !important; 
+      filter:none !important; 
+      -ms-filter: none !important; 
+   }
+
+   body { 
+      font-size:12pt; 
+      max-width:100%; 
+   }
+       
+   a, a:visited { 
+      text-decoration: underline; 
+   }
+
+   hr { 
+      visibility: hidden;
+      page-break-before: always;
+   }
+
+   pre, blockquote { 
+      padding-right: 1em; 
+      page-break-inside: avoid; 
+   }
+
+   tr, img { 
+      page-break-inside: avoid; 
+   }
+
+   img { 
+      max-width: 100% !important; 
+   }
+
+   @page :left { 
+      margin: 15mm 20mm 15mm 10mm; 
+   }
+     
+   @page :right { 
+      margin: 15mm 10mm 15mm 20mm; 
+   }
+
+   p, h2, h3 { 
+      orphans: 3; widows: 3; 
+   }
+
+   h2, h3 { 
+      page-break-after: avoid; 
+   }
+}
+
+</style>
+
+<!-- Styles for R syntax highlighter -->
+<style type="text/css">
+   pre .operator,
+   pre .paren {
+     color: rgb(104, 118, 135)
+   }
+
+   pre .literal {
+     color: rgb(88, 72, 246)
+   }
+
+   pre .number {
+     color: rgb(0, 0, 205);
+   }
+
+   pre .comment {
+     color: rgb(76, 136, 107);
+   }
+
+   pre .keyword {
+     color: rgb(0, 0, 255);
+   }
+
+   pre .identifier {
+     color: rgb(0, 0, 0);
+   }
+
+   pre .string {
+     color: rgb(3, 106, 7);
+   }
+</style>
+
+<!-- R syntax highlighter -->
+<script type="text/javascript">
+var hljs=new function(){function m(p){return p.replace(/&/gm,"&amp;").replace(/</gm,"&lt;")}function f(r,q,p){return RegExp(q,"m"+(r.cI?"i":"")+(p?"g":""))}function b(r){for(var p=0;p<r.childNodes.length;p++){var q=r.childNodes[p];if(q.nodeName=="CODE"){return q}if(!(q.nodeType==3&&q.nodeValue.match(/\s+/))){break}}}function h(t,s){var p="";for(var r=0;r<t.childNodes.length;r++){if(t.childNodes[r].nodeType==3){var q=t.childNodes[r].nodeValue;if(s){q=q.replace(/\n/g,"")}p+=q}else{if(t.childNodes[r].nodeName=="BR"){p+="\n"}else{p+=h(t.childNodes[r])}}}if(/MSIE [678]/.test(navigator.userAgent)){p=p.replace(/\r/g,"\n")}return p}function a(s){var r=s.className.split(/\s+/);r=r.concat(s.parentNode.className.split(/\s+/));for(var q=0;q<r.length;q++){var p=r[q].replace(/^language-/,"");if(e[p]){return p}}}function c(q){var p=[];(function(s,t){for(var r=0;r<s.childNodes.length;r++){if(s.childNodes[r].nodeType==3){t+=s.childNodes[r].nodeValue.length}else{if(s.childNodes[r].nodeName=="BR"){t+=1}else{if(s.childNodes[r].nodeType==1){p.push({event:"start",offset:t,node:s.childNodes[r]});t=arguments.callee(s.childNodes[r],t);p.push({event:"stop",offset:t,node:s.childNodes[r]})}}}}return t})(q,0);return p}function k(y,w,x){var q=0;var z="";var s=[];function u(){if(y.length&&w.length){if(y[0].offset!=w[0].offset){return(y[0].offset<w[0].offset)?y:w}else{return w[0].event=="start"?y:w}}else{return y.length?y:w}}function t(D){var A="<"+D.nodeName.toLowerCase();for(var B=0;B<D.attributes.length;B++){var C=D.attributes[B];A+=" "+C.nodeName.toLowerCase();if(C.value!==undefined&&C.value!==false&&C.value!==null){A+='="'+m(C.value)+'"'}}return A+">"}while(y.length||w.length){var v=u().splice(0,1)[0];z+=m(x.substr(q,v.offset-q));q=v.offset;if(v.event=="start"){z+=t(v.node);s.push(v.node)}else{if(v.event=="stop"){var p,r=s.length;do{r--;p=s[r];z+=("</"+p.nodeName.toLowerCase()+">")}while(p!=v.node);s.splice(r,1);while(r<s.length){z+=t(s[r]);r++}}}}return z+m(x.substr(q))}function j(){function q(x,y,v){if(x.compiled){return}var u;var s=[];if(x.k){x.lR=f(y,x.l||hljs.IR,true);for(var w in x.k){if(!x.k.hasOwnProperty(w)){continue}if(x.k[w] instanceof Object){u=x.k[w]}else{u=x.k;w="keyword"}for(var r in u){if(!u.hasOwnProperty(r)){continue}x.k[r]=[w,u[r]];s.push(r)}}}if(!v){if(x.bWK){x.b="\\b("+s.join("|")+")\\s"}x.bR=f(y,x.b?x.b:"\\B|\\b");if(!x.e&&!x.eW){x.e="\\B|\\b"}if(x.e){x.eR=f(y,x.e)}}if(x.i){x.iR=f(y,x.i)}if(x.r===undefined){x.r=1}if(!x.c){x.c=[]}x.compiled=true;for(var t=0;t<x.c.length;t++){if(x.c[t]=="self"){x.c[t]=x}q(x.c[t],y,false)}if(x.starts){q(x.starts,y,false)}}for(var p in e){if(!e.hasOwnProperty(p)){continue}q(e[p].dM,e[p],true)}}function d(B,C){if(!j.called){j();j.called=true}function q(r,M){for(var L=0;L<M.c.length;L++){if((M.c[L].bR.exec(r)||[null])[0]==r){return M.c[L]}}}function v(L,r){if(D[L].e&&D[L].eR.test(r)){return 1}if(D[L].eW){var M=v(L-1,r);return M?M+1:0}return 0}function w(r,L){return L.i&&L.iR.test(r)}function K(N,O){var M=[];for(var L=0;L<N.c.length;L++){M.push(N.c[L].b)}var r=D.length-1;do{if(D[r].e){M.push(D[r].e)}r--}while(D[r+1].eW);if(N.i){M.push(N.i)}return f(O,M.join("|"),true)}function p(M,L){var N=D[D.length-1];if(!N.t){N.t=K(N,E)}N.t.lastIndex=L;var r=N.t.exec(M);return r?[M.substr(L,r.index-L),r[0],false]:[M.substr(L),"",true]}function z(N,r){var L=E.cI?r[0].toLowerCase():r[0];var M=N.k[L];if(M&&M instanceof Array){return M}return false}function F(L,P){L=m(L);if(!P.k){return L}var r="";var O=0;P.lR.lastIndex=0;var M=P.lR.exec(L);while(M){r+=L.substr(O,M.index-O);var N=z(P,M);if(N){x+=N[1];r+='<span class="'+N[0]+'">'+M[0]+"</span>"}else{r+=M[0]}O=P.lR.lastIndex;M=P.lR.exec(L)}return r+L.substr(O,L.length-O)}function J(L,M){if(M.sL&&e[M.sL]){var r=d(M.sL,L);x+=r.keyword_count;return r.value}else{return F(L,M)}}function I(M,r){var L=M.cN?'<span class="'+M.cN+'">':"";if(M.rB){y+=L;M.buffer=""}else{if(M.eB){y+=m(r)+L;M.buffer=""}else{y+=L;M.buffer=r}}D.push(M);A+=M.r}function G(N,M,Q){var R=D[D.length-1];if(Q){y+=J(R.buffer+N,R);return false}var P=q(M,R);if(P){y+=J(R.buffer+N,R);I(P,M);return P.rB}var L=v(D.length-1,M);if(L){var O=R.cN?"</span>":"";if(R.rE){y+=J(R.buffer+N,R)+O}else{if(R.eE){y+=J(R.buffer+N,R)+O+m(M)}else{y+=J(R.buffer+N+M,R)+O}}while(L>1){O=D[D.length-2].cN?"</span>":"";y+=O;L--;D.length--}var r=D[D.length-1];D.length--;D[D.length-1].buffer="";if(r.starts){I(r.starts,"")}return R.rE}if(w(M,R)){throw"Illegal"}}var E=e[B];var D=[E.dM];var A=0;var x=0;var y="";try{var s,u=0;E.dM.buffer="";do{s=p(C,u);var t=G(s[0],s[1],s[2]);u+=s[0].length;if(!t){u+=s[1].length}}while(!s[2]);if(D.length>1){throw"Illegal"}return{r:A,keyword_count:x,value:y}}catch(H){if(H=="Illegal"){return{r:0,keyword_count:0,value:m(C)}}else{throw H}}}function g(t){var p={keyword_count:0,r:0,value:m(t)};var r=p;for(var q in e){if(!e.hasOwnProperty(q)){continue}var s=d(q,t);s.language=q;if(s.keyword_count+s.r>r.keyword_count+r.r){r=s}if(s.keyword_count+s.r>p.keyword_count+p.r){r=p;p=s}}if(r.language){p.second_best=r}return p}function i(r,q,p){if(q){r=r.replace(/^((<[^>]+>|\t)+)/gm,function(t,w,v,u){return w.replace(/\t/g,q)})}if(p){r=r.replace(/\n/g,"<br>")}return r}function n(t,w,r){var x=h(t,r);var v=a(t);var y,s;if(v){y=d(v,x)}else{return}var q=c(t);if(q.length){s=document.createElement("pre");s.innerHTML=y.value;y.value=k(q,c(s),x)}y.value=i(y.value,w,r);var u=t.className;if(!u.match("(\\s|^)(language-)?"+v+"(\\s|$)")){u=u?(u+" "+v):v}if(/MSIE [678]/.test(navigator.userAgent)&&t.tagName=="CODE"&&t.parentNode.tagName=="PRE"){s=t.parentNode;var p=document.createElement("div");p.innerHTML="<pre><code>"+y.value+"</code></pre>";t=p.firstChild.firstChild;p.firstChild.cN=s.cN;s.parentNode.replaceChild(p.firstChild,s)}else{t.innerHTML=y.value}t.className=u;t.result={language:v,kw:y.keyword_count,re:y.r};if(y.second_best){t.second_best={language:y.second_best.language,kw:y.second_best.keyword_count,re:y.second_best.r}}}function o(){if(o.called){return}o.called=true;var r=document.getElementsByTagName("pre");for(var p=0;p<r.length;p++){var q=b(r[p]);if(q){n(q,hljs.tabReplace)}}}function l(){if(window.addEventListener){window.addEventListener("DOMContentLoaded",o,false);window.addEventListener("load",o,false)}else{if(window.attachEvent){window.attachEvent("onload",o)}else{window.onload=o}}}var e={};this.LANGUAGES=e;this.highlight=d;this.highlightAuto=g;this.fixMarkup=i;this.highlightBlock=n;this.initHighlighting=o;this.initHighlightingOnLoad=l;this.IR="[a-zA-Z][a-zA-Z0-9_]*";this.UIR="[a-zA-Z_][a-zA-Z0-9_]*";this.NR="\\b\\d+(\\.\\d+)?";this.CNR="\\b(0[xX][a-fA-F0-9]+|(\\d+(\\.\\d*)?|\\.\\d+)([eE][-+]?\\d+)?)";this.BNR="\\b(0b[01]+)";this.RSR="!|!=|!==|%|%=|&|&&|&=|\\*|\\*=|\\+|\\+=|,|\\.|-|-=|/|/=|:|;|<|<<|<<=|<=|=|==|===|>|>=|>>|>>=|>>>|>>>=|\\?|\\[|\\{|\\(|\\^|\\^=|\\||\\|=|\\|\\||~";this.ER="(?![\\s\\S])";this.BE={b:"\\\\.",r:0};this.ASM={cN:"string",b:"'",e:"'",i:"\\n",c:[this.BE],r:0};this.QSM={cN:"string",b:'"',e:'"',i:"\\n",c:[this.BE],r:0};this.CLCM={cN:"comment",b:"//",e:"$"};this.CBLCLM={cN:"comment",b:"/\\*",e:"\\*/"};this.HCM={cN:"comment",b:"#",e:"$"};this.NM={cN:"number",b:this.NR,r:0};this.CNM={cN:"number",b:this.CNR,r:0};this.BNM={cN:"number",b:this.BNR,r:0};this.inherit=function(r,s){var p={};for(var q in r){p[q]=r[q]}if(s){for(var q in s){p[q]=s[q]}}return p}}();hljs.LANGUAGES.cpp=function(){var a={keyword:{"false":1,"int":1,"float":1,"while":1,"private":1,"char":1,"catch":1,"export":1,virtual:1,operator:2,sizeof:2,dynamic_cast:2,typedef:2,const_cast:2,"const":1,struct:1,"for":1,static_cast:2,union:1,namespace:1,unsigned:1,"long":1,"throw":1,"volatile":2,"static":1,"protected":1,bool:1,template:1,mutable:1,"if":1,"public":1,friend:2,"do":1,"return":1,"goto":1,auto:1,"void":2,"enum":1,"else":1,"break":1,"new":1,extern:1,using:1,"true":1,"class":1,asm:1,"case":1,typeid:1,"short":1,reinterpret_cast:2,"default":1,"double":1,register:1,explicit:1,signed:1,typename:1,"try":1,"this":1,"switch":1,"continue":1,wchar_t:1,inline:1,"delete":1,alignof:1,char16_t:1,char32_t:1,constexpr:1,decltype:1,noexcept:1,nullptr:1,static_assert:1,thread_local:1,restrict:1,_Bool:1,complex:1},built_in:{std:1,string:1,cin:1,cout:1,cerr:1,clog:1,stringstream:1,istringstream:1,ostringstream:1,auto_ptr:1,deque:1,list:1,queue:1,stack:1,vector:1,map:1,set:1,bitset:1,multiset:1,multimap:1,unordered_set:1,unordered_map:1,unordered_multiset:1,unordered_multimap:1,array:1,shared_ptr:1}};return{dM:{k:a,i:"</",c:[hljs.CLCM,hljs.CBLCLM,hljs.QSM,{cN:"string",b:"'\\\\?.",e:"'",i:"."},{cN:"number",b:"\\b(\\d+(\\.\\d*)?|\\.\\d+)(u|U|l|L|ul|UL|f|F)"},hljs.CNM,{cN:"preprocessor",b:"#",e:"$"},{cN:"stl_container",b:"\\b(deque|list|queue|stack|vector|map|set|bitset|multiset|multimap|unordered_map|unordered_set|unordered_multiset|unordered_multimap|array)\\s*<",e:">",k:a,r:10,c:["self"]}]}}}();hljs.LANGUAGES.r={dM:{c:[hljs.HCM,{cN:"number",b:"\\b0[xX][0-9a-fA-F]+[Li]?\\b",e:hljs.IMMEDIATE_RE,r:0},{cN:"number",b:"\\b\\d+(?:[eE][+\\-]?\\d*)?L\\b",e:hljs.IMMEDIATE_RE,r:0},{cN:"number",b:"\\b\\d+\\.(?!\\d)(?:i\\b)?",e:hljs.IMMEDIATE_RE,r:1},{cN:"number",b:"\\b\\d+(?:\\.\\d*)?(?:[eE][+\\-]?\\d*)?i?\\b",e:hljs.IMMEDIATE_RE,r:0},{cN:"number",b:"\\.\\d+(?:[eE][+\\-]?\\d*)?i?\\b",e:hljs.IMMEDIATE_RE,r:1},{cN:"keyword",b:"(?:tryCatch|library|setGeneric|setGroupGeneric)\\b",e:hljs.IMMEDIATE_RE,r:10},{cN:"keyword",b:"\\.\\.\\.",e:hljs.IMMEDIATE_RE,r:10},{cN:"keyword",b:"\\.\\.\\d+(?![\\w.])",e:hljs.IMMEDIATE_RE,r:10},{cN:"keyword",b:"\\b(?:function)",e:hljs.IMMEDIATE_RE,r:2},{cN:"keyword",b:"(?:if|in|break|next|repeat|else|for|return|switch|while|try|stop|warning|require|attach|detach|source|setMethod|setClass)\\b",e:hljs.IMMEDIATE_RE,r:1},{cN:"literal",b:"(?:NA|NA_integer_|NA_real_|NA_character_|NA_complex_)\\b",e:hljs.IMMEDIATE_RE,r:10},{cN:"literal",b:"(?:NULL|TRUE|FALSE|T|F|Inf|NaN)\\b",e:hljs.IMMEDIATE_RE,r:1},{cN:"identifier",b:"[a-zA-Z.][a-zA-Z0-9._]*\\b",e:hljs.IMMEDIATE_RE,r:0},{cN:"operator",b:"<\\-(?!\\s*\\d)",e:hljs.IMMEDIATE_RE,r:2},{cN:"operator",b:"\\->|<\\-",e:hljs.IMMEDIATE_RE,r:1},{cN:"operator",b:"%%|~",e:hljs.IMMEDIATE_RE},{cN:"operator",b:">=|<=|==|!=|\\|\\||&&|=|\\+|\\-|\\*|/|\\^|>|<|!|&|\\||\\$|:",e:hljs.IMMEDIATE_RE,r:0},{cN:"operator",b:"%",e:"%",i:"\\n",r:1},{cN:"identifier",b:"`",e:"`",r:0},{cN:"string",b:'"',e:'"',c:[hljs.BE],r:0},{cN:"string",b:"'",e:"'",c:[hljs.BE],r:0},{cN:"paren",b:"[[({\\])}]",e:hljs.IMMEDIATE_RE,r:0}]}};
+hljs.initHighlightingOnLoad();
+</script>
+
+
+
+
+</head>
+
+<body>
+<pre><code>## Warning: multiple methods tables found for &#39;dbCallProc&#39;
+</code></pre>
+
+<h1>R and MS SQl server: Use rslqserver for  Performance ,Scalability</h1>
+
+<h2>Introduction</h2>
+
+<p>R users have a few choices of how to connect to their MS Sql Server Database. The most commonly seen include:</p>
+
+<ul>
+<li><code>RODBC</code> to access from Windows environment </li>
+<li><code>RJDBC</code> to access from Linux like environment</li>
+<li><code>rsqlserver</code> the new package working on windows. An extension to linux based <a href="http://www.mono-project.com/SQLClientMono%20project">Mono SqlVlient</a> should be feasible. (Any help is welcome)</li>
+</ul>
+
+<p>However, these packages have significantly different performance and scalability characteristics which can greatly impact your application development. </p>
+
+<p>In this report, we will we will discuss these options and highlight performance benchmark results on a wide range of data sets.</p>
+
+<h2>Configuration</h2>
+
+<p>To compare these interfaces, we prepared tests along several dimensions:</p>
+
+<ul>
+<li>Number of rows : 1K, 10K, 100K</li>
+<li>Number of columns : 10, 50, 100, 750</li>
+<li>Data types  NUMBER, DATETIME2, and VARCHAR; Numeric data is randomly generated, all character data is 10 characters long.</li>
+<li>Interfaces: RODBC 1.3-0 ,  rsqlserver 1.0 , R 3.0.2</li>
+<li>Types of operations: select *, create table, connect</li>
+<li>Data base :Microsoft SQL Server 2008 Express Edition (64-bit)</li>
+</ul>
+
+<h2>Connections</h2>
+
+<p>A Typical way to connect to Sql Server from <code>RODBC</code> is to define a Data Source Name or DSN </p>
+
+<pre><code class="r">conn.rodbc &lt;- function() {
+    odbcConnect(dsn = &quot;my-dns&quot;, uid = &quot;collateral&quot;, pwd = &quot;collat&quot;)
+}
+</code></pre>
+
+<p>In the other side <code>rsqlserver</code> offer many ways to acces to the data base. </p>
+
+<p>You can either specify an url for <a href="http://www.connectionstrings.com/sql-server-2005/">connection string</a> or specify some parameters like:</p>
+
+<ul>
+<li>server address</li>
+<li>data base name </li>
+<li>user name and paswword</li>
+</ul>
+
+<p>One inetrsting option is to use the Integrated Security and Trusted_Connection arguments. to specify wheter the connnection is secure, such as Windows Authentication or SSPI. Windows Authentication is sometimes called a trusted connection, because SQL Server trusts the credentials provided by Windows.</p>
+
+<p>So my connection function looks like this:</p>
+
+<pre><code class="r">conn.rsqlserver &lt;- function() {
+    url = &quot;Server=localhost;Database=TEST_RSQLSERVER;Trusted_Connection=True;&quot;
+    conn &lt;- dbConnect(&quot;SqlServer&quot;, url = url)
+}
+</code></pre>
+
+<p>Depending on the application any sub-second response time may be sufficient. But there are many applications where we need a fast data base connection.</p>
+
+<pre><code class="r">
+tm &lt;- microbenchmark(conn1 &lt;- conn.rodbc(), conn2 &lt;- conn.rsqlserver(), times = 1)
+dat &lt;- sapply(c(&quot;rodbc&quot;, &quot;sqlserver&quot;), function(driver) microbenchmark:::convert_to_unit(tm[grep(driver, 
+    tm$expr), ]$time, &quot;s&quot;))
+ggplot(stack(dat)) + geom_bar(aes(x = ind, y = values, fill = ind), stat = &quot;identity&quot;) + 
+    xlab(&quot;driver&quot;) + ylab(&quot;time(s)&quot;) + ggtitle(&quot;Database connection times RODBC and rsqlserver&quot;)
+</code></pre>
+
+<p><img src="data:image/png;base64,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" alt="plot of chunk bench.connections"/> </p>
+
+<p><code>rsqlserver</code> is <strong>96 times faster</strong> than <code>RODBC</code> ** to connect to the data base. </p>
+
+<h3>Creating data with dbBulkCopy</h3>
+
+<p><code>dbBulkCopy</code> DBI extension interfaces the Microsoft SQL Server includes a popular command-line utility named <a href="http://msdn.microsoft.com/en-us/library/7ek5da1a(v=vs.110">bcp</a>.aspx)  quickly bulk copying large files into table.</p>
+
+<p><code>dbBulkCopy</code> extends <code>dbWriteTable</code> and offer best perofomance an scalability :</p>
+
+<ul>
+<li>Not limited in number of rows : <code>dbWriteTable</code> can write at most 1000 rows.<br/></li>
+<li>You can load data from a file or a data.frame. Internally, the data.farme is always saved as a file.</li>
+</ul>
+
+<p>For example a typical use:</p>
+
+<ul>
+<li>Here I am creating a matrix nrow*ncol</li>
+<li>I save it in a file</li>
+<li>I call dbBulkCopy for quickly bulk copy.</li>
+</ul>
+
+<pre><code class="r">dat &lt;- matrix(round(rnorm(nrow * ncol), 2), nrow = nrow, ncol = ncol)
+colnames(dat) &lt;- cnames
+id.file = &quot;temp_file.csv&quot;
+write.csv(dat, file = id.file, row.names = FALSE)
+dbBulkCopy(conn, &quot;NEW_BP_TABLE&quot;, value = id.file)
+
+</code></pre>
+
+<h2>Loading database data to an R data.frame</h2>
+
+<p>Typical usage of data base packages is to pull data to the R  for subsequent processing. 
+Typical query are done :</p>
+
+<ul>
+<li>Using <code>sqlQuery</code> from RODBC package </li>
+<li>Using <code>dbGetQuery</code> from rsqlserver package since it a DBI interafce.</li>
+</ul>
+
+<p>Below the benchmarking code:</p>
+
+<pre><code class="r">options(stringsAsFactors = FALSE)
+tt &lt;- dbListTables(conn2)
+tables.names &lt;- grep(&quot;T_BENCH_.*&quot;, tt, value = TRUE)
+bench.props = data.frame(name = tables.names, rsize = as.integer(gsub(&quot;.*BENCH_(.*)_(.*)_(.*)&quot;, 
+    &quot;\\3&quot;, tables.names)), csize = as.integer(gsub(&quot;.*BENCH_(.*)_(.*)_(.*)&quot;, 
+    &quot;\\2&quot;, tables.names)), type = gsub(&quot;.*BENCH_(.*)_(.*)_(.*)&quot;, &quot;\\1&quot;, tables.names))
+
+rsqlserver.get &lt;- function(n, qselect) {
+    rs &lt;- dbSendQuery(conn2, qselect)
+    res &lt;- fetch(rs, n)
+    dbClearResult(rs)
+}
+rodbc.get &lt;- function(n, qselect) {
+    res &lt;- sqlQuery(channel = conn1, qselect, max = n)
+}
+
+ll &lt;- lapply(seq_len(nrow(bench.props)), function(i) {
+    TABLE_NAME = bench.props[i, &quot;name&quot;]
+    n = bench.props[i, &quot;rsize&quot;]
+    qselect &lt;- paste0(&quot;SELECT * FROM &quot;, TABLE_NAME)
+    res &lt;- microbenchmark(rsqlserver.get(n, qselect), times = 1L)
+
+    time = microbenchmark:::convert_to_unit(res$time, &quot;s&quot;)
+    method = as.character(res$expr)
+    method &lt;- gsub(&quot;.*rsqlserver&quot;, &quot;rsqlserver&quot;, method)
+    method &lt;- gsub(&quot;.*rodbc&quot;, &quot;rodbc&quot;, method)
+    setNames(time, method)
+    data.frame(name = TABLE_NAME, time = time, method = method)
+
+})
+
+res &lt;- do.call(rbind, ll)
+res &lt;- merge(bench.props, res)
+
+dbDisconnect(conn2)
+</code></pre>
+
+<pre><code>## [1] TRUE
+</code></pre>
+
+<pre><code class="r">ggplot(res) + geom_line(aes(x = rsize, y = time, color = method)) + geom_point(aes(x = rsize, 
+    y = time, color = method), size = 4) + facet_grid(type ~ csize) + scale_x_log10(breaks = bench.rows * 
+    1000, labels = paste0(bench.rows, &quot;K&quot;)) + ylab(label = &quot;time(s)&quot;) + ggtitle(&quot;RODBC versus rsqlserver for \n different data types and table sizes&quot;)
+</code></pre>
+
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAkAAAAH4CAMAAACVNaKBAAABoVBMVEUAAAAAAC4AADoAAFIAAGYALnMAOjoAOpAAUpEAZmYAZpAAZrYuAAAuAC4uLi4uLnMuUpEuc686AAA6ADo6AGY6OgA6Ojo6OmY6OpA6ZrY6kJA6kNtSAABSAC5SAFJSLi5SLnNSUi5SkcxmAABmADpmAGZmOgBmOpBmZgBmZjpmZmZmZrZmkJBmkNtmtv9zLgBzLi5zLlJzUnNzc1Jzc5Fzr8x/f39/f5V/f6t/gqF/hqx/lcF/q9aQOgCQOjqQOmaQZgCQkGaQtpCQ29uQ2/+RUgCRUi6RlcGRzMyVf3+VjquVlayVlbeVlcGVweuhhn+kf6urf6urkaGrlZWrlcGryMGr1v+vcy6vzMy2ZgC2Zjq2Zma2kJC2tma2/7a2/9u2//+3lau6q3/BlX/BlZXBlavBq3/Bt6zBwdbB6//MkVLMr3PMzJHMzK/MzMzWpH/Wq3/W68HW/+vW///a///bkDrbtmbb25Db29vb2//b/7bb///l5eXrwZXr///y8vL4dm3/tmb/yJX/1qv/25D/68H//7b//9b//9v//+v////J8N0qAAAACXBIWXMAAAsSAAALEgHS3X78AAAeBUlEQVR4nO2djX/cRlrH91KXBNwDkuZKi3tHr0koVw635YgpNOnRwy0pFPNScONyFB/tQUliYy4sHNiJZ8/GifVXM696nZFGekab3Znf75M4K+nRT8oz3x2NpBnPJIMggibP+gSg5RYAgkgCQBBJAAgiCQBBJAEgiCQABJEEgCCSABBEEgCCSAJAEEkACCIJAEEkASCIJAAEkQSAIJIAEEQSAIJIeqYAPb09Ebp4aD6LT2rlhc0sO7smPq3sZvrjWqjjnl3f7BU/C3js2PSMAVqXP9cEIav84w7nRq2cTdb5OvFph1N1emXdhIRQX4B2Qh04Qi0AQNns4qGEiGsqPq7rTwqg2cqu3jq7IMtdFif/IaoqDtfT9z/g9dVUVlpyD75DphblMUqbRUV24UdXdwVAek3Z5Fs2Y7FKVIP1lZDSggB0+qIqFP6vXsk/6RpoPTNblQQgfJOkSgLHy1Ws438NQHpRHaPYLHY5u7YiACqtqZjUjaUkVKuyMixWQlILANDZtTVT2qr81vUn1QaaFFszE2MgEQ6yvHVEGaD8GMVm+c80B8isMSY2YykO0OnV3SynCyq0CI3o1cwFkPg0vbBZBUiUJ/8znSi8ZLxwWi8A0ovqGMXmqag9TuUlzKwpm9iMzQFnqn1fWglJPfsaaEfQ0XIJ4z/11qf/o3abrXzBt0z1tcQU6Q5vm+RtILVY31wCqLwmj7IbA6A2PXuAFEH6RsfSiC6uG/JeTK75/tW8jVOUM48qAZTpncqb5ZbZigYoX5MVF1OrcfUSBoAqWgCA5O25+zZ+Km/j18q38VNx1VPt3guqxhKFLmsv0dxVzRhTbdU2lxrRck3JxGYsVWlEA6CKFgAgDouEx/9BoqqKRGAOnNh7Pb9PN4v5MfSy2OVNVQOV1uQmNmOhndXifh8AVZXeq4xaixyiCQBBJAEgiKT0AIKCCgBBJC08QD/3XO+Kox8JatOzAEg/yhO9bLp62lRePdXfcLniep9N3UE9gHJ1++jbGSRuPSOAxD/i6UpXT5tFBAgqa94AiSd9H8gaSPSy+Z1GTxu9cHb9R1f00mp5v+z0ingAqNarz2KrXJYwTlflruqFunoyWfQNMnto98JVO+Tbr31fWgiAjIuQ7nR0fXOq3gFbjpCc5gxQqUeOqYEq3W/MgohRbw7WqvtdU69f1bJ5Fau2i6rk6e11ueu06OpT6htk9ii7y8/5EUrbVbcP4yJCTKcjWS/J9yCNI6SnOQNUfp2pAWr265EUmH4Za5X9zEJ+wZlVi1+8ar+m+nUYq3rR1vqdNS5hZrvoT6L7DZlXLhrD65sFsbYjJKU5A1TuUKEBqnS/MQt1gMx+6q2YWa8+i+1yWZit5uVb+OZ9g8wexr1wNQDp7drCXKx0S990OhJbxa7WI6SmBQCo3P3GLLgA4gW8VnROLToryrjTq/90e70AqOh7avoGmT1cAOXbSwBVe7DKTkd8q3zrajlCelqQS1hW6nch5LqEyX5der35rHZeEz9Ed57KJUzL9MrXe7guYZXtpUtYSQor2bkjsxwhPc29Eb3abESXut+YhTpAZj/ZjefKhU3TBBGf1XYRJ7vzFC1kZVXqG2T2KNxXK43oYruykKgol3z3F0UNNNV3bo0jpKd538bz9oK+jc+fA1W63+iF0vic1fJ+coiN7HfK15vPQjJODx97s+hYJEq+6Btk9sjdjatxMNvFbb58mLCZu+jd5UOAP71dNH5qR0hOC/8qo49Mv9NnfR4pKSqApupGCgDNUREBdHpF3hUBoLmqN0D7wTWO6/6SuS6rANCCuC6rANCCuC6rANCCuC6rANCCuC6rxgHowXfu7O9/OPnGTd/s+cR9OBGGvq6eRV06Uy9nH9fPxFPGy33ON3SpzlGjAHRv8tyd/XvP3+V/PKI9XffeFgXh7eoHUOlM/Zw9M7D3+3f7nG/oUp2jxgBo7w/23rmz/9ll9fXulKfrg996YXLJ39WrqMtn6ufsd677H93sdb6hS3WOGucSJovldflPtzxd7z0nPL1dPYu6OFM/Z89zvdTvfEOX6hw1IkCBayChe5fD1kDlMw1ZA32kmz2+5xu6VOeo8QAK3Qa6d5k3T18P3AYqnWnANtCD1+72O9/QpTpHjQfQGHdhl/1dewAU+i5s//6vi589zjd0qc5ReA60IK7LKgC0IK7Lqt4AHR0dib81HTdXeUdpV8sOFNcjp6uf7TiuligRtMQ8ASCHLQDyU2+Ajo+Pxd9ueUdpV78d/I/dx9X/2MFdGWPHxykBFPbrl3oNxJQAEAACQJ4KmD0dpV1TBIgBIEL2TJR2BUAAqF/2TJR2BUAAqF/2TJR2TREgtIFI2dNR2hUAAaCe2dNR2jVJgCRBaT1IDJm9IwDEknsSHTJ7R8kDxI4A0PDs6SjtCoCiAuj8y42N9x5nBxt/+G+Z/qkUMHs6SrumCBA7ihagk1ucm+2T9x7nf/SGcNkzUdoVAEUFkNCj7Udb2ZO/eah+ZtmG0NzOLAEx8yFOgHgl9Gg7O//pQ/VTrw339TNR2jXBGoiZoCgBOuAXsWoNJBUse3mUdk0PIJYHRQjQ+Zfb/CfaQIFd0wHoQLR3tnAXFti1HMWKoAgBcipQ9kpR2hUAAaAe2StFadfUAGKlIAAEgACQp8JkrxylXRMDiJWDABAAAkCeCpK9SpR2TQsgVgkCQAAIAHkqRPaqUdo1KYBYNQgAASAA5KmgA8NTHRvPakEpARTg61eL0q4p1UCsFgSAABAA8hQ9e/Uo7ZoQQKweBIAAEADyFDl7jSjtmg5ArBEEgAAQAPIUNXvNKO2aDECsGQSAABAA8hQxe5Yo7ZoKQMwSBIAAEACqS47kOdgQ/enRqT6U69FxnZ9oATrZePdhdv6VAAfDeoK5pgPQ+ddiMOqTTz/euJVhaHM4MevaCAHK5GjmE14LPdrG0OZgro0WULQ1UJYzc7KFoc3BXFkzKmqATrbE7+hAGyiYa2oAibuwLQxtDubKLFHRAuTQ8OwBIACUASCKK7NFASDvMgFAAAgAEVyZNQoAeZcJAAJAAGi4K7NHaYA+nEwmlwBQa5kAICdAe29d5uB8dgkAtZXJkgMkp0UZ7socURKgB6/d5eDsvXMHALWUyVIDpCdmGu7aCtDeW69zcO7/2t34AaKP661HadcFH9pcADTMlbUF7e8/ePXy/v1v3sQlrO1Lvcw1kJmckg11Za4o3IV5lwkAAkAAaKArc0apRvSrE6Hn0IhuK5NlBojaiO4ASOijm6iB2sskYYCYOwoAeZfJUgOkp8cd6AqAchHKZKkBYhRX1hKFNpB3mQAg3IUlC5CZnHKQK2uLUjXQt28CoM4yWWKA8rkFB7l2A7S/99bkMgDqKJNUAWKtUfoStvf2dyPrzqHHxmPCuaPy3IJDXD0Burl/L6ZGtBwbjykvlUgAsfaoHKAfRFUDqbHxmPZbyj6gPeDesg10KbI2kAQI034fVaeG6+/KOqKivQtr1kBShDIBQEk9B5Jj49EGqk0N19uVdUWpGijCJ9F6bDzuwuYB0L7sEI0+0e1lspwAVaeG6+ta/31AboAefAcAdZQJAGoB6P43f/UmZwgAtZTJUgJUmxqup2vjF5I520DP3703MW8zQhfymAJADlsdVJ+YqY+r6kHUFRXtXZhDhDJJCyDdhbHz2ADIu0yWEKDGxEz+rgDILkKZJAVQPoyj69gAyLtMlg+g5sRM3q4AyCFCmQAgAJTW2HjWDPJ31fx4HTolgAhf6mWrgWzz6vi7ohFtF6FMkgKI6V8o1HlsAORdJksGkHVeHV9X5hVlggAQAKq6Fn1gO48NgLzLZLkAss+rQ3QFQMkA1OSnhytzuQIgAOThWu4D23lsAORdJssEkGVeJm/XShfGzmMDIN8ySQWgag+0zmMDIN8yWSaAbPMyebrWeqB1HjtugFKd9ns4QPUORJ3HjhqgVKf9ts7L5OXa6P/ReeyoAUp02u/hQ5kH7hktQIlO+22fl8nDlTV36Dx21DWQ0BJO+x1iWpQhANnevnYeO2qAlnLa7zDTogwAyPryrPPYUQO0lNN+UwFyTavTBZD95VnnseMGqKlBZdIapV1DARRoVoveADnefXQeGwB5lElrlHZdFICcs6IEeL4NgOIHyD2pRTtArncfnccGQJ1l0hGlXUMD5HQdBSDno+vOYwOgzjLpiNKuYQDiN/AkgFomtWgDyP3ouvPYAKirTLqitGsIgHQvdsJzoGEAtTx57Dw2AOoqk64o7RoAINrvEqs49AKo7cFR57EBECV7IQFi1Y44TtfgALXe93ceGwBRshcOIFbvR+F0bbFtndTC5dp+39957NQA8hvX2ydKu5KGNteGEA8c2twxDtnu2rKT9/8oJYD6fqm7o7QroQZqjAAdWAO1T2phd+1qdXceO7UaqGeZeERp18EAWQYQDwOoY1ILq2tno6nz2ACIkr0AAFHGT1RtBwDU3WjqPDYAomSPDBAjdH+v7dA1J4HF1eOa13lsAETJHhEgNrjvYHOHzt8ENfzhQGsUAKJkjwQQG9pzx7rDAIB8rnmdxwZAlOwRAGJD35tbdvD6TVANV69rXqctAKJkbzhAw146WHfw/GWGJVcZ7bdDx7EBEC17oiS0qxdALH9d2nlspysZIN9fXgeAbPL9zW0+UZWOFx7zApiSY/433B6nYf99qgDIT70B8ster6jMVSiO+KB1BSvk6WqPB0AtKo/KCAhQue+gT5n0Kzmna5kZxvrXQACoLB+AKuPCvLLnyDGzK3MVyrFjB6+Sq7qWdye2gQBQWT4AVcbGO8rUSzVfG0BtO7h8nHIf2hbm69o7vluxA1QeG+/19fP8kloA8onv/FL3riuapmhEe6pPDSTll71eUVnPRnRnmYQoauq9nd01TYBsbaCOvPiWHDPPgYZXFc8CILwLy9X7Lizkc6Cj8pNo/8uIX5TTFQCF1NK+yuiMcroCoJDqDRAElQWAIJIAEEQS2kAOW7SB/ASAHLYAyE8AyGELgPwUychUS1QfV/9jj+OaEkBhv36ogZKrgcJmDwABIFL2ABAAImUPAAEgUvYAEAAiZQ8AASBS9gAQACJlDwABIFL2ABAAImUPAMUK0PmXGxvvPdadWZdruqcjADRHuQA6ucW50VPNLdmEc0cAaI5qu4Q92lYDepKbdHfuihMgXgmpIYXJTbo7nmtKNdDBLTOkcOkm3QVA85O7Eb2dmSGFaAMFc00HoAPR3tnCXVhg13QAcips9gAQACJlDwABIFL2ABAAImUPAAEgUvYAEAAiZQ8AASBS9gAQACJlDwABIFL2AFByAIUd14uhzRjaTPr6oQZKrgYKmz0ABIBI2QNAAIiUPQAEgEjZA0AAiJQ9AASASNkDQACIlD0ABIBI2QNAAIiUPQAEgEjZA0DxAiSHgh1siAEZGJURyjUhgE423n2YnX8lwMG4sGCu6QB0/rUYzfzk0483bmUYGz+2IgQok8PhT3gt9GgbY+ODuaZTA2U5MydbGBsfzDU1gE62xC95QRsomGtqAIm7sC2MjQ/nGj1As4nQessOYbMHgKICaDZZFf88vd2CUNjsAaCYADp749B8/Idd1w5hsweAYgLIS2GzB4AiA2h68XCKNtB4rrEDdHZ9k/85veq8gAGgcQB68Kq8e3nujgdAn2/OLmxWSu1a2zd+ZNUAurHL6yAANJqrE6DX7nJw9t7xAIjTs7gAZdMJPz1cwkZzHQLQ9MK3Jr9ye3LxMNuZTNb4LfKFD/ialV2xuCpumX/pyuIA1K2w2QNACqC9t17n4Nx7/q4VIPGdPr2yPl3Z5ZXNTC6KD2Jxja88XRSAzn43/+i+jQ87MBxj4/XY+L23eBNI81MHaGWXQ8Mp2RHNpDV1CeMATUWdtMp/Ls4lDA8Sx3YdcheWAySIMW2ghayBMrzKGNvV2Qb69s1ugPgXm7eETq/wNpAACG0gHaVdkwZIXMIuR/AcyENhsweAzCVs7+3vTi4tP0C8Qrz4v9c37bFSYbMHgAqAbu7f83qQuFiqAvT09trpy4ezi4eO6AwAjQfQDyKogc5u7HKA+E/3DmGzB4CKNtAlVxuoceO/SLLVQFPUQIt0F7ZMAIk2kLhVbNkhbPYAUPdzoKUCqFthsweAygA5XqYqbBhjSwCQepC4ItpAemgzJpwL6ToYIKa06ACdFXfwcmgzprwM7DqoP1AHQK33PA39+DA7/b22gJrdjw9na23hjbsw/UkNbca03/NRZw3EWImg2uZeAJ29cfj0h63xVbvO+Hp/oII2CRCm/Q7rOuwSxsoSAE1fWvlH8cpyZ7LyvU1e4jO1MFkTW763mfFbabO0K++MxEq5ZmeyevpKdvrSleJWSZoUDgIg+SGb8vupP5msZtO2V22NDmV5G6hZAwGgZ3YXVquBpqvZ55vZz2ershPyjV29wIuab5mJIs+XVK3Aw9QaXqPwSxIH7On7urWiTAoHwaP8wIOy6W++wS95r3gDVGoDqaHNaAOFdW1GcSj6t4E4EqdXJmuiavhcACQXZG8hAcuNL27s5ktcOzJMreEA8b0EEp/rolYmhcOZ2Vm2fc56AlS6/umhzbgLC+laj9JciC6t/PrlfRcmwTh9+b9WM16RyELjCxIWsWX65lo2y5fyGkh+1jVQCaCZNCkcRA0kP4gaaPbLHKDZqjdA5TaQQwGzp6MAkAdA1edAU9GYkY2WCy8JgPQC/ykK8PTFzSxfEq3gvA0kusJe/O9XNEB6IKk0KRx0G4gv8opo5YtrFw97tIHOrhVtIAA0gmstivUAyPEk+vO2rhNK07XKpSW/qypGIrea9LoL61a47Jko7QqAxgJIvJ8qX1maz4FaTfo8B/JQuOyZKO2aNEBxvAvjzXdcwsZ1dbWB4gDISwGzp6O0KwByAbTQst3Go0PZaK4NgPRzoDgA0vdg7R2CAmZPR2nXFAFiOigSgLzey4XLnonSrgkCxExQNAB56BhDm0O5sjwoJYCCff3yKO2aXA3EiiAABIB6nywrBQEgANT3ZFk5CAABIADkqSDZq0Rp17QAYpUgAASA+p0sqwYBIADU62RZLQgAAaA+J8vqQQAIAPU4WdYIAkAAyP9kWTMIAAEgAGQVpv0O68qjmCUoWoAw7Xdg16PjOj9xA4Rpv0OLWddGCxCm/Q7syppRUddAQpj2O5wrs0RFDRCm/Q7qymxRUQOEab9DujJrVNwANUUoEwAEgADQcFdmjwJA3mWSNkDMEQWAvMskaYCYKwoAeZdJygAxZxQA8i6ThAFi7igA5F0m6QLEWqIAkHeZACAABICGuLK2qNQACjUwvIjSrvGOjWedQSkBRPhSJ1oDsfao1GogQpmkCRDriAJA3mWSJECsKwoAeZfJkgMkfxldH1exQ70HKwAilMlSA6R/Haa/q96h89gAyLtM5gZQ77oCAA1WhAD1LmqfY+fzLfm65jt0HRsAeZcJAAJAIn3Netl5GfGKUq62HQa5Vot68MkeF5sq6nSt79B17NQA8ru094rirvYdBrhWi5pwsse1tV3nmh+5x8lKpQBQuVP94gFU+76TAWo9iuVc9SIa0U5VhvXUv2jWvLBeUSXX1se2NkrcJed0ddpWgt33dvb4wVfxBACqDG2upy+AsmaheOzi1GBXz5T1jfdQ7ACVhzab7Pl9qb2isv41UPuXmtXrigEn63486X0afneACdVAUtbkLU4juigUp6tnI5rqegSAjGxtoCFlAoASBag2tLmZu4V6DmQKxena7zkQwRUA2eSbl9hepoZxBUAQVBEAgkgCQBBJAAgiCY1ohy0a0X4CQA5bAOQnDCz0tx3PNSWAwn79UAMlVwOFzR4AAkCk7AEgAETKHgACQKTsASAARMoeAAJApOwBIABEyh4AAkCk7AEgAETKHgACQKTsAaBYATr/cmPjvce6NzSmewrlmg5AJ7c4N3qqOUw4F8w1HYCEHm2rEWGYdHdsxQkQr4TUmFRMuhvMNaUa6OCWGZOKSXeDuaYD0PmX25kZk4o2UDDXdAA6EO2dLdyFBXZNByCnwmYPAAEgUvYAEAAiZQ8AASBS9gAQACJlDwABIFL2ABAAImUPAAEgUvYAEAAiZQ8AJQdQ2IHhGBuPsfGkrx9qoORqoLDZA0AAiJQ9AASASNkDQACIlD0ABIBI2QNAAIiUPQAEgEjZA0AAiJQ9AASASNkDQPECJEfyHGyI/vToVB/KNSGATjbefZidfyXAwbCeYK7pAHT+tRiM+uTTjzduZRjaPLYiBCiTo5lPeC30aBtDm4O5plMDZTkzJ1sY2hzMNTWATrbE7+hAGyiYa2oAibuwLQxtDueaEkAOhc0eAAJApOwBIABEyh4AAkCk7AEgAETKHgACQKTsASAARMoeAAJApOwBIABEyh4AUgA9eHUi9Nyd+AEKO64XQ5tLQ5s//MZN1EA9v36ogfJL2GeTy7iE9c4eANIA3X/hEtpAA7IHgJJrA4XNHgDCXRgpewAIAJGyB4DyNhAuYUOyB4AUQHtv30QNNCR7AEg3ol+7C4CGZA8AoQYiZQ8AoQ1Eyh4AivcuTI+Nx4RzIV0TAkiOjceUl4Fd03kSrcbGY9rv+Ui/jY8JIDWwENN+B3Z1XsJEFfR6VJewrFkDSYXNHgDSl7Dv3ImtDaTGxqMNFNa1rQZ6/m58AOEuLLBr213Y/Rcml2ICyKGw2QNAsd6FORU2ewAo2udALoXNHgACQKTsASAARMoeAAJApOwBIABEyh4AAkCk7AEgAETKHgBKDqCwA8MxNh7TfpO+fqiBkquBwmYPAAEgUvYAEAAiZQ8AASBS9gAQACJlDwABIFL2ABAAImUPAAEgUvYAEAAiZQ8ARQ4Qpv0O65oaQJj2O7BragBh2u/5KFqAMO13YNfUaiAhTPsd0DU1gDDtd2DX1ADCtN+BXZMDqKmw2QNAjDEABIB8XetRTAkAASAA5KmA2dNR2jVFgBgAImTPRGlXAASA+mXPRGlXAASA+mXPRGnXBAFiAIiQvTxKuyYHkLh/B0BDs1eK0q6JASTwUf8m9hwo7LjeVIc2M1YJSgmgIF+/SpR2TacGYqb2yYMAEADyPtkKPUcAqF/2bFHaNQ2A6vgAoD7ZSx4g3vSxBgEgAOThKmofAEQok6QB0i1nAEQokyUHSCIw0DVv+gAgQpksNUD6mXEfV1Y8LGyJAkDeZTI3gCh1hSuoN0B6h9qNFwCqPwdz5cU/SrnadhjmWinqwSdr7/klbPudRi0SANmy0vL184nirvYdxnH1s7W/NpcAebna+UkUoPKojIUHqHdRO45dgob1c2Wsum/bsZMAqDIuzCsvftkryiSz7+DnyhxyubbYugu+BHs1wnLgHik4SgKgyth4V3ERlJUKZdjuZZXWU60sto1z9dihW7EDVB4bbxLn+6X2iMpoNZD7wtjvNLpau0zf2/U7jaP2qKRqICm/vPSKyha+Ea1kni75otGMSRQgWxtoSJnMCaDSc6BnC5DfM6gEAKqNjff7YvlHKddwz4GOyk+iB59sAFcAZJNvXmJ7lRHGFQAJ+f2Wst5RXjuM49r72OO4LqMA0KBjAyAjADTo2ADICAANOjYAMhoCEATlAkAQSQAIIgkAQSQBIIikngCJl6r/95ePs+zgVluIevnhDCxCdOBf/PXD7N//uM12HFcP2zm5tud0gdUPoJONdxVAB9utIer1qyuwFKL+/IKvOPj7NttxXD1s5+TantNFVi+Azr8W/YL4f9b9f1UhqgOII7AcIn/+7F8/+ck/b7fZjuPqYTsnV9d/agnU8xKmAPqXjZb/rMyN7ILmDCxCdOAnf7Wx3W47jquH7Zxc2w0XWEMA+ni76KBoD9FfK1dg4/v38Z//7Kf/0Wo7jquH7bxcWw0XWINqoMfZk7973BZSXNitgUWIDvzkJw+f/O2ftdmO4+phOyfX9pwusAYClBVdFG0hpVsLW2ARogN5oWS/+KP/bLEdx9XDdk6u7TldYOE5EEQSAIJIAkAQSQAIIilagE6v7j7rU0hC0QIEzUdxAXT6G7+9sjubTFZ2RQ20M5lMVrOza2IRGkmRAXRlPTu7sZtNV9Ul7On7m9nOmliERlJkAHFqzq5vmo/ZdE0uCqagcRQfQLwamlzYlB9PXz4UV7CJWIbGUYQAcc0uHvKP4gKG2mdkxQcQh0cDxC9gXLwNJFZB4yg+gLIdfRf2hbh4Tdb4NQxXsPEUF0DQ3AWAIJIAEEQSAIJIAkAQSQAIIgkAQSQBIIgkAASRBIAgkv4fxmuXT3qOhtIAAAAASUVORK5CYII=" title="benchamrking" alt="benchamrking" style="display: block; margin: auto;" /></p>
+
+<p>Note that <code>rsqlserver</code> and <code>ROODBC</code> both scale to these volumes, But  <code>rsqlserver</code> is consistently faster than <code>ROODBC</code>  up to 1000 faster.</p>
+
+</body>
+
+</html>
+
