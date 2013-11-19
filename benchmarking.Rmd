@@ -93,7 +93,6 @@ ggplot(stack(dat))+
   ggtitle('Database connection times RODBC and rsqlserver')
 ````
 
-`rsqlserver` is **96 times faster** than `RODBC` ** to connect to the data base. 
 
 
 ### Creating data with dbBulkCopy
@@ -145,10 +144,11 @@ ggplot(res) +
 
 ```
 
-SInce RODBC fails to extract all rows for bigg table ( 750 columns with 10^5 rows) 
+Since RODBC fails to extract all rows for bigg table ( 750 columns with 10^5 rows) 
 We do many select x `r paste(seq(1,100,10),collapse=', ')`Here for the big table 
 ```{r bencher.points}
-res.big <- engine( rsize ==1e5 & csize ==750 ,bencher.points,points = seq(1,500,50))
+res.big <- engine( rsize ==1e5 & csize ==750 ,bencher.points,
+                   points = seq(1,500,50))
 
 ggplot(res.big) +
   geom_line(aes(x=x,y=time,color=method)) +
