@@ -1,6 +1,5 @@
 
 
-
 R and MS SQL Server: Use rslqserver for  Performance ,Scalability
 =============================================================
 
@@ -61,88 +60,7 @@ scale_x_log10() + ylab(label = "time(s)") + xlab("number of Table rows")
 
 <img src="figure/bencher_table.png" title="plot of chunk bencher.table" alt="plot of chunk bencher.table" style="display: block; margin: auto;" />
 
-```r
-ggtitle("rsqlserver extraction performance versus other drivers\n           over different tables sizes")
-```
 
-```
-## $title
-## [1] "rsqlserver extraction performance versus other drivers\n           over different tables sizes"
-## 
-## attr(,"class")
-## [1] "labels"
-```
-
-
-### big tables 
-Since RODBC fails dramatically to extract all rows for big table ( 750 columns with 10^5 rows), 
-se compare just  `rsqlserver` and `rjdbc` drivers.
-The benchmarking is done for some points.
-
-```r
-res.big <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(1, 
-    100, length.out = 5))
-```
-
-```
-## Error:
-```
-
-```
-## Timing stopped at: 3.31 0.69 38.06
-```
-
-```r
-
-res.big1 <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(500, 
-    1000, length.out = 5), remove = "rodbc")
-
-res.big2 <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(2000, 
-    10000, length.out = 5), remove = c("rodbc", "rjdbc"))
-```
-
-```
-## Error:
-```
-
-```
-## Timing stopped at: 51.33 0.68 82.88
-```
-
-```r
-
-res.big = do.call(rbind, list(res.big, res.big1, res.big2))
-```
-
-```
-## Error: object 'res.big' not found
-```
-
-```r
-ggplot(res.big) + geom_line(aes(x = x, y = time, color = method)) + geom_point(aes(x = x, 
-    y = time, color = method), size = 4) + facet_grid(~type) + ylab(label = "time(s)") + 
-    xlab("number of rows extraced by selection")
-```
-
-```
-## Error: object 'res.big' not found
-```
-
-```r
-ggtitle("rsqlserver versus other drivers for \n big tables extraction")
-```
-
-```
-## $title
-## [1] "rsqlserver versus other drivers for \n big tables extraction"
-## 
-## attr(,"class")
-## [1] "labels"
-```
-
-
-
-Note that `rsqlserver` and `ROODBC` both scale to these volumes, But  `rsqlserver` is consistently faster than `ROODBC`  up to 1000 faster.
 
 
 ## Connections 
@@ -206,7 +124,7 @@ ggplot(stack(dat)) + geom_bar(aes(x = ind, y = values, fill = ind), stat = "iden
 ![plot of chunk bench.connections](figure/bench_connections.png) 
 
 
-### Creating data with dbBulkCopy
+## Creating data with dbBulkCopy
 
 `dbBulkCopy` DBI extension interfaces the Microsoft SQL Server includes a popular command-line utility named [bcp](http://msdn.microsoft.com/en-us/library/7ek5da1a(v=vs.110).aspx)  quickly bulk copying large files into table.
 
