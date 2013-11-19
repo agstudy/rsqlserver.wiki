@@ -1,5 +1,4 @@
 library(rsqlserver)
-library(microbenchmark)
 library(RODBC)
 library(RJDBC)
 library(R.utils)
@@ -15,22 +14,25 @@ TIMEOUT <- 1
 options(stringsAsFactors=FALSE)
 
 
-get.rsqlserver <- function(conn,n,name){
-  qselect <- paste0("SELECT * FROM ",name)
+get.rsqlserver <- function(conn,n,name,TOP1=FALSE){
+  query <- ifelse(!TOP1,"SELECT * FROM ","SELECT TOP 1 * FROM ")
+  qselect <- paste0(query,name)
   rs <- dbSendQuery(conn, qselect)
   res <- fetch(rs, n)
   dbClearResult(rs)
   res
 }
 
-get.rodbc <- function(conn,n,name){
-  qselect <- paste0("SELECT * FROM ",name)
+get.rodbc <- function(conn,n,name,TOP1=FALSE){
+  query <- ifelse(!TOP1,"SELECT * FROM ","SELECT TOP 1 * FROM ")
+  qselect <- paste0(query,name)
   sqlQuery(channel=conn, qselect,max=n)
 }
 
 
-get.rjdbc <- function(conn,n,name){
-  qselect <- paste0("SELECT * FROM ",name)
+get.rjdbc <- function(conn,n,name,TOP1=FALSE){
+  query <- ifelse(!TOP1,"SELECT * FROM ","SELECT TOP 1 * FROM ")
+  qselect <- paste0(query,name)
   rs <- RJDBC::dbSendQuery(conn, qselect)
   res <- RJDBC::fetch(rs, n)
   RJDBC::dbClearResult(rs)
@@ -155,58 +157,51 @@ init.bench <- function(){
     csize  = as.integer(gsub('.*BENCH_(.*)_(.*)_(.*)','\\2',tables.names)),
     type   = gsub('.*BENCH_(.*)_(.*)_(.*)','\\1',tables.names))
   
-  list(tables=tables, crsqlserver=conn2,
-       crodbc=conn1, crjdbc=conn3)
+  list(tables=tables, rsqlserver=conn2,
+       rodbc=conn1, rjdbc=conn3)
   
 }
 
 
-bencher.table <- function(tables,crsqlserver,crodbc,crjdbc,times=10L){
+bencher.table <- function(tables,ini,remove='',TOP1=FALSE){
   ll <- lapply(seq_len(nrow(tables)), function(i){
     name = tables[i,'name']
     n = tables[i,'rsize']
-    tm <- microbenchmark( get.rsqlserver(crsqlserver,n,name),
-                          get.rodbc(crodbc,n,name),
-                          get.rjdbc(crjdbc,n,name),
-                          times=times)
-    tm.df <- sapply(LIST_DRIVERS,
-                    function(driver)
-                      microbenchmark:::convert_to_unit(tm[grep(driver,tm$expr),]$time,'s'))
-    if(times>1) tm.df <- colMeans(tm.df)
+    tm.df <- sapply(setdiff(LIST_DRIVERS,remove), 
+                    function(driver){
+                      get.driver <- get(paste('get',driver,sep='.'))
+                      system.time(get.driver(ini[[driver]],n,name,TOP1))[['elapsed']]
+                    })
     data.frame(name=name,
                time= tm.df,
                method=names(tm.df))
-    
   })
-  
   res <- do.call(rbind,ll)
   merge(tables ,res)
 }
 
-bencher.points <- function( tables,crsqlserver,crodbc,crjdbc,
-                       points = seq(1,200,50)){
-  
+
+bencher.points <- function( tables,ini,remove='',
+                            points = seq(1,200,50),TOP1=FALSE){
   res <- lapply(tables$name, function(name){
     ll <- lapply(points, function(n){
-      
-      tm <- microbenchmark( get.rsqlserver(crsqlserver,n,name),
-                            get.rodbc(crodbc,n,name),
-                            get.rjdbc(crjdbc,n,name),
-                            times=1L)
-      
-      tm.df <- sapply(LIST_DRIVERS,
-                      function(driver)
-                        microbenchmark:::convert_to_unit(tm[grep(driver,tm$expr),]$time,'s'))
+      tm.df <- sapply(setdiff(LIST_DRIVERS,remove), 
+                      function(driver){
+                        get.driver <- get(paste('get',driver,sep='.'))
+                        system.time(get.driver(ini[[driver]],n,name,TOP1))[['elapsed']]
+                      })
       data.frame(x=n,
                  time= tm.df,
                  method=names(tm.df))
     })
     data.frame(name=name,do.call(rbind,ll))
   })
-
-  do.call(rbind,res)
-  merge(tables ,res,by="name")
+  merge(tables ,do.call(rbind,res),by="name")
 }
+
+
+
+
 
 
 engine <- function(filter,bencher,...){
@@ -217,6 +212,6 @@ engine <- function(filter,bencher,...){
       stop("'subset' must be logical")
   r <- r & !is.na(r)
   tables <- ini$tables[r,]
-  res <- bencher(tables,ini$crsqlserver,ini$crodbc,ini$crjdbc,...)
+  res <- bencher(tables,ini,...)
   res
 }

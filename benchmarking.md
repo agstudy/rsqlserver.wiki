@@ -1,16 +1,16 @@
 
 
 
-R and MS SQl server: Use rslqserver for  Performance ,Scalability
+R and MS SQL Server: Use rslqserver for  Performance ,Scalability
 =============================================================
 
 ## Introduction
 
 R users have a few choices of how to connect to their MS Sql Server Database. The most commonly seen include:
 
-* `RODBC` to access essentially  Windows environment 
-* `RJDBC` to access from Linux/windows like environment
-* `rsqlserver` the new package working on windows. An extension to linux based [Mono SqlClient](http://www.mono-project.com/SQLClientMono project) should be feasible. (Any help is welcome)
+* `RODBC` used essentially  Windows environment 
+* `RJDBC` to access from Linux like or windows environment
+* `rsqlserver` the new package working on windows. An extension to linux based [Mono SqlClient](http://www.mono-project.com/SQLClientMono project) is coming soon.
 
 However, these packages have significantly different performance and scalability characteristics which can greatly impact your application development. 
 
@@ -18,7 +18,7 @@ In this report, we will we will discuss these options and highlight performance 
 
 
 ## Configuration
-
+First of all , let me present the configuration that will be used in this benchmarking.
 To compare these interfaces, we prepared tests along several dimensions:
 
 * Number of rows : 1K, 10K, 100K
@@ -27,6 +27,122 @@ To compare these interfaces, we prepared tests along several dimensions:
 * Interfaces: RODBC 1.3-0 ,  rsqlserver 1.0 ,RJDBC 0.2-1, R 3.0.2
 * Types of operations: select *, create table, connect
 * Data base :Microsoft SQL Server 2008 Express Edition (64-bit)
+
+## Loading database data into R data.frame
+
+Typical usage of data base packages is to pull data to the R  for subsequent processing. 
+Typical query calls is :
+* using `sqlQuery` for RODBC package 
+* using `dbGetQuery` for any DBI interface. This is the case of 
+rsqlserver and RJDBC packages since are DBI interafce implementation.
+
+### small tables
+Below the benchmarking code:
+
+
+```r
+res <- engine(csize == 10 | (csize == 50 & rsize < 1e+05), bencher.table)
+
+
+res.nordobc <- engine(csize == 50 & rsize == 1e+05 | csize == 100 & rsize < 
+    1e+05 | csize == 750 & rsize < 10000, bencher.table, remove = "rodbc")
+
+res.nojdbc <- engine(csize == 100 & rsize == 1e+05 | csize == 750 & rsize >= 
+    10000, bencher.table, remove = c("rodbc", "rjdbc"))
+
+res <- rbind(res.nojdbc, rbind(res, res.nordobc))
+ggplot(res, aes(x = rsize, y = time)) + geom_point(aes(color = method, shape = method), 
+    size = 4) + geom_line(aes(linetype = method)) + 
+facet_grid(type ~ csize, scales = "free_y", labeller = function(x, y) if (x == 
+    "csize") paste0("Number of col=", y) else paste0("Table of ", y, " data")) + 
+    
+scale_x_log10() + ylab(label = "time(s)") + xlab("number of Table rows")
+```
+
+<img src="figure/bencher_table.png" title="plot of chunk bencher.table" alt="plot of chunk bencher.table" style="display: block; margin: auto;" />
+
+```r
+ggtitle("rsqlserver extraction performance versus other drivers\n           over different tables sizes")
+```
+
+```
+## $title
+## [1] "rsqlserver extraction performance versus other drivers\n           over different tables sizes"
+## 
+## attr(,"class")
+## [1] "labels"
+```
+
+
+### big tables 
+Since RODBC fails dramatically to extract all rows for big table ( 750 columns with 10^5 rows), 
+se compare just  `rsqlserver` and `rjdbc` drivers.
+The benchmarking is done for some points.
+
+```r
+res.big <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(1, 
+    100, length.out = 5))
+```
+
+```
+## Error:
+```
+
+```
+## Timing stopped at: 3.31 0.69 38.06
+```
+
+```r
+
+res.big1 <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(500, 
+    1000, length.out = 5), remove = "rodbc")
+
+res.big2 <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(2000, 
+    10000, length.out = 5), remove = c("rodbc", "rjdbc"))
+```
+
+```
+## Error:
+```
+
+```
+## Timing stopped at: 51.33 0.68 82.88
+```
+
+```r
+
+res.big = do.call(rbind, list(res.big, res.big1, res.big2))
+```
+
+```
+## Error: object 'res.big' not found
+```
+
+```r
+ggplot(res.big) + geom_line(aes(x = x, y = time, color = method)) + geom_point(aes(x = x, 
+    y = time, color = method), size = 4) + facet_grid(~type) + ylab(label = "time(s)") + 
+    xlab("number of rows extraced by selection")
+```
+
+```
+## Error: object 'res.big' not found
+```
+
+```r
+ggtitle("rsqlserver versus other drivers for \n big tables extraction")
+```
+
+```
+## $title
+## [1] "rsqlserver versus other drivers for \n big tables extraction"
+## 
+## attr(,"class")
+## [1] "labels"
+```
+
+
+
+Note that `rsqlserver` and `ROODBC` both scale to these volumes, But  `rsqlserver` is consistently faster than `ROODBC`  up to 1000 faster.
 
 
 ## Connections 
@@ -90,9 +206,6 @@ ggplot(stack(dat)) + geom_bar(aes(x = ind, y = values, fill = ind), stat = "iden
 ![plot of chunk bench.connections](figure/bench_connections.png) 
 
 
-`rsqlserver` is **96 times faster** than `RODBC` ** to connect to the data base. 
-
-
 ### Creating data with dbBulkCopy
 
 `dbBulkCopy` DBI extension interfaces the Microsoft SQL Server includes a popular command-line utility named [bcp](http://msdn.microsoft.com/en-us/library/7ek5da1a(v=vs.110).aspx)  quickly bulk copying large files into table.
@@ -119,45 +232,3 @@ dbBulkCopy(conn, "NEW_BP_TABLE", value = id.file)
 ```
 
 
-
-## Loading database data to an     R data.frame
-
-Typical usage of data base packages is to pull data to the R  for subsequent processing. 
-Typical query calls:
-* `sqlQuery` for RODBC package 
-*  `dbGetQuery` for rsqlserver/RJDBC packages since are DBI interafce implementation
-
-
-Below the benchmarking code:
-
-
-```r
-
-res <- engine(csize < 10, bencher.table, times = 1L)
-ggplot(res) + geom_point(aes(x = rsize, y = time, color = method, shape = method), 
-    size = 4) + facet_grid(type ~ csize, scales = "free_y") + scale_x_log10() + 
-    ylab(label = "time(s)") + ggtitle("rsqlserver versus other drivers for \n small tables extraction")
-```
-
-```
-## Error: undefined columns selected
-```
-
-
-SInce RODBC fails to extract all rows for bigg table ( 750 columns with 10^5 rows) 
-We do many select x 1, 11, 21, 31, 41, 51, 61, 71, 81, 91Here for the big table 
-
-```r
-res.big <- engine(rsize == 1e+05 & csize == 750, bencher.points, points = seq(1, 
-    500, 50))
-
-ggplot(res.big) + geom_line(aes(x = x, y = time, color = method)) + geom_point(aes(x = x, 
-    y = time, color = method), size = 4) + facet_grid(~type) + ylab(label = "time(s)") + 
-    ggtitle("rsqlserver versus other drivers for \n big tables extraction")
-```
-
-![plot of chunk bencher.points](figure/bencher_points.png) 
-
-
-
-Note that `rsqlserver` and `ROODBC` both scale to these volumes, But  `rsqlserver` is consistently faster than `ROODBC`  up to 1000 faster.
