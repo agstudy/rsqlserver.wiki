@@ -60,6 +60,12 @@ scale_x_log10() + ylab(label = "time(s)") + xlab("number of Table rows")
 
 <img src="figure/bencher_table.png" title="plot of chunk bencher.table" alt="plot of chunk bencher.table" style="display: block; margin: auto;" />
 
+### big tables 
+Since RODBC fails dramatically to extract all rows for big table ( 750 columns with 10^5 rows), 
+se compare just  `rsqlserver` and `rjdbc` drivers.
+
+
+<img src="figure/bencher_points.png" title="plot of chunk bencher.table" alt="plot of chunk bencher.table" style="display: block; margin: auto;" />
 
 
 
