@@ -32,7 +32,7 @@ Typical usage of data base packages is to pull data to the R  for subsequent pro
 Typical query calls is :
 * using `sqlQuery` for RODBC package 
 * using `dbGetQuery` for any DBI interface. This is the case of 
-rsqlserver and RJDBC packages since are DBI interafce implementation.
+rsqlserver and RJDBC packages since are DBI interface implementation.
 
 ### small tables
 Below the benchmarking code:
@@ -61,7 +61,7 @@ scale_x_log10() + ylab(label = "time(s)") + xlab("number of Table rows")
 
 ### big tables 
 Since RODBC fails dramatically to extract all rows for big table ( 750 columns with 10^5 rows), 
-se compare just  `rsqlserver` and `rjdbc` drivers.
+we compare just  `rsqlserver` and `rjdbc` drivers.
 
 
 <img src="figure/bencher_points.png" title="plot of chunk bencher.table" alt="plot of chunk bencher.table" style="display: block; margin: auto;" />
@@ -79,15 +79,15 @@ conn.rodbc <- function() {
 }
 ```
 
-In the other side `rsqlserver` offer many ways to acces to the data base. 
+In the other side `rsqlserver` offer many ways to access to the data base. 
 
 You can either specify an url for [connection string](http://www.connectionstrings.com/sql-server-2005/) or specify some parameters like:
 
 * server address
 * data base name 
-* user name and paswword
+* user name and password
 
-One inetrsting option is to use the Integrated Security and Trusted_Connection arguments. to specify wheter the connnection is secure, such as Windows Authentication or SSPI. Windows Authentication is sometimes called a trusted connection, because SQL Server trusts the credentials provided by Windows.
+One interesting option is to use the Integrated Security and Trusted_Connection arguments. to specify whether the connection is secure, such as Windows Authentication or SSPI. Windows Authentication is sometimes called a trusted connection, because SQL Server trusts the credentials provided by Windows.
 
 So my connection function looks like this:
 
