@@ -133,7 +133,7 @@ ggplot(stack(dat)) + geom_bar(aes(x = ind, y = values, fill = ind), stat = "iden
 
 dbBulkCopy is a DBI extension that interfaces the Microsoft SQL Server popular command-line utility named [bcp](http://msdn.microsoft.com/en-us/library/7ek5da1a) to quickly bulk copying large files into table. 
 
-`dbBulkCopy` extends `dbWriteTable` and offer best perofomance an scalability :
+`dbBulkCopy` extends `dbWriteTable` and offer best performance an scalability :
 
 * Not limited in number of rows : `dbWriteTable` can write at most 1000 rows.  
 * You can load data from a file or a data.frame. Internally, the data.farme is always saved as a file.
