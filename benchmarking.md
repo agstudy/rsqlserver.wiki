@@ -8,7 +8,7 @@ R users have a few choices of how to connect to their MS Sql Server Database. Th
 
 * `RODBC` used essentially  Windows environment 
 * `RJDBC` to access from Linux like or windows environment
-* `rsqlserver` the new package working on windows. An extension to linux based [Mono SqlClient](http://www.mono-project.com/SQLClientMono project) is coming soon.
+* `rsqlserver` the new package working on windows and Linux.
 
 However, these packages have significantly different performance and scalability characteristics which can greatly impact your application development. 
 
